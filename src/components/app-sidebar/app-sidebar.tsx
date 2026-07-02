@@ -11,13 +11,11 @@ import {
   SettingsIcon,
   ShieldCheckIcon,
   UserIcon,
-  StarIcon,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
-import { cn } from "@/lib/utils";
 import {
   SidebarContent,
   Sidebar,
@@ -30,11 +28,7 @@ import {
   SidebarMenuItem,
   SidebarMenuButton,
 } from "@/components/ui/sidebar";
-import { useHasActiveSubscription } from "@/features/subscription/use-subscription";
-import {
-  openBillingPortal,
-  startProCheckout,
-} from "@/features/subscription/polar-actions";
+import { openBillingPortal } from "@/features/subscription/polar-actions";
 
 const menuItems = [
   {
@@ -95,7 +89,6 @@ const navButtonClassName =
 export const AppSidebar = () => {
   const router = useRouter();
   const pathname = usePathname();
-  const { hasSubscription, isLoading } = useHasActiveSubscription();
 
   return (
     <Sidebar collapsible="icon">
@@ -149,44 +142,7 @@ export const AppSidebar = () => {
         ))}
       </SidebarContent>
       <SidebarFooter>
-        <div className="mx-2 mb-2 rounded-lg border border-primary/25 bg-primary/8 px-3 py-2.5 group-data-[collapsible=icon]:hidden">
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-            Workspace plan
-          </p>
-          <div className="mt-1.5 flex items-center justify-between gap-2">
-            {isLoading ? (
-              <span className="h-5 w-12 animate-pulse rounded-full bg-primary/15" />
-            ) : (
-              <span
-                className={cn(
-                  "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold",
-                  hasSubscription
-                    ? "bg-primary text-primary-foreground"
-                    : "border border-border/80 bg-background text-muted-foreground",
-                )}
-              >
-                {hasSubscription && <StarIcon className="size-3 fill-current" />}
-                {hasSubscription ? "Pro" : "Free"}
-              </span>
-            )}
-            {!isLoading && hasSubscription && (
-              <span className="text-[10px] font-medium text-primary">Active</span>
-            )}
-          </div>
-        </div>
         <SidebarMenu>
-          {!hasSubscription && !isLoading && (
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                tooltip="Upgrade to Pro"
-                className={navButtonClassName}
-                onClick={() => startProCheckout()}
-              >
-                <StarIcon className="h-4 w-4" />
-                <span>Upgrade to Pro</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          )}
           <SidebarMenuItem>
             <SidebarMenuButton
               tooltip="Billing Portal"
