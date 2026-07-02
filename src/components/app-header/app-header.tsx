@@ -9,7 +9,7 @@ import {
   SearchIcon,
   UserIcon,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -31,7 +31,13 @@ import {
 import { formatDistanceToNow } from "date-fns";
 import { cn } from "@/lib/utils";
 
-export const AppHeader = () => {
+const AppHeaderFallback = () => (
+  <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-3 border-b bg-background/95 px-4 backdrop-blur supports-backdrop-filter:bg-background/70">
+    <SidebarTrigger />
+  </header>
+);
+
+const AppHeaderContent = () => {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -207,3 +213,9 @@ export const AppHeader = () => {
     </header>
   );
 };
+
+export const AppHeader = () => (
+  <Suspense fallback={<AppHeaderFallback />}>
+    <AppHeaderContent />
+  </Suspense>
+);
