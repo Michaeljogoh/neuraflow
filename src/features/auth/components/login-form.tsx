@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import z from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -28,6 +27,16 @@ const loginSchema = z.object({
 
 type LoginFormValues = z.infer<typeof loginSchema>;
 
+/**
+ * Where to send the user after a successful sign-in. Honors the
+ * `callbackURL` the auth middleware attaches when it bounced an
+ * unauthenticated visitor away from a protected route.
+ */
+function getCallbackURL() {
+  if (typeof window === "undefined") return "/workflows";
+  return new URLSearchParams(window.location.search).get("callbackURL") || "/workflows";
+}
+
 export function LoginForm() {
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -37,18 +46,13 @@ export function LoginForm() {
     },
   });
 
-  const router = useRouter();
-
   const signInGithub = async () => {
     await authClient.signIn.social(
       {
         provider: "github",
-        callbackURL: "/workflows",
+        callbackURL: getCallbackURL(),
       },
       {
-        onSuccess: () => {
-          router.push("/workflows");
-        },
         onError: () => {
           toast.error("Something went wrong");
         },
@@ -60,12 +64,9 @@ export function LoginForm() {
     await authClient.signIn.social(
       {
         provider: "google",
-        callbackURL: "/workflows",
+        callbackURL: getCallbackURL(),
       },
       {
-        onSuccess: () => {
-          router.push("/workflows");
-        },
         onError: () => {
           toast.error("Something went wrong");
         },
@@ -78,11 +79,13 @@ export function LoginForm() {
       {
         email: values.email,
         password: values.password,
-        callbackURL: "/workflows",
       },
       {
         onSuccess: () => {
-          router.push("/workflows");
+          // A full navigation (not router.push) guarantees the request goes
+          // through middleware with the just-set session cookie attached, so
+          // the destination never renders in an unauthenticated state.
+          window.location.assign(getCallbackURL());
         },
         onError: (ctx) => {
           toast.error(ctx.error.message);

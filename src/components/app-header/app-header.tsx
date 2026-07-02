@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { authClient } from "@/lib/auth-client";
+import { HeaderPlanActions } from "@/features/subscription/components/header-plan-actions";
 import { openBillingPortal } from "@/features/subscription/polar-actions";
 import {
   useMarkNotificationsRead,
@@ -103,7 +104,9 @@ const AppHeaderContent = () => {
         />
       </div>
 
-      <div className="ml-auto flex items-center gap-2">
+      <div className="ml-auto flex items-center gap-3">
+        <HeaderPlanActions />
+        <div className="hidden h-6 w-px bg-border sm:block" aria-hidden="true" />
         <DropdownMenu
           onOpenChange={(open) => {
             if (open && unreadCount > 0) {
